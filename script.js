@@ -22,4 +22,16 @@ function afficherParoles(lignes) {
 }
  
 afficherParoles(paroles); //Appel a la fonction
- 
+// Étape A : parser UNE ligne LRC
+function parserLigne(ligne) {
+    const resultat = ligne.match(/^\[(\d+):(\d+\.\d+)\](.*)$/);
+    if (resultat === null) {
+        return null; // la ligne n'est pas au bon format
+    }
+    const minutes = Number(resultat[1]);
+    const secondes = Number(resultat[2]);
+    const texte = resultat[3].trim();
+    return { temps: minutes * 60 + secondes, texte: texte };
+}
+
+console.log(parserLigne("[00:12.50]Première ligne"));

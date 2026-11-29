@@ -36,5 +36,9 @@ h1 {
     font-size: clamp(1.5rem, 4vw, 2.5rem);
     font-weight: 600;
     opacity: 0.4; /* lignes "inactives" : la ligne active sera à 1 plus tard */
+    transition: opacity 0.3s;
 }
- 
+
+.ligne.active {
+    opacity: 1;
+}

@@ -1,28 +1,19 @@
-// Paroles de test (en dur) : on les remplacera par le parsing LRC à l'étape suivante
-const paroles = [                           //"tableau" de valeur non ré-affectable
-    "Première ligne de test",
-    "Deuxième ligne de test",
-    "Troisième ligne de test",
-    "Quatrième ligne de test",
-    "Cinquième ligne de test"
-];
- 
-const conteneur = document.querySelector("#paroles");   //constante "conteneur" (ne peut plus changer)   querySelector("#paroles"); ->  cherche "parole" dans le js (=id dans CSS = id="parole" html)
- 
-// Crée un <p> par ligne et l'ajoute dans la page
-function afficherParoles(lignes) {
-    conteneur.innerHTML = "";           //Vide le content du div pour éviter d'empiler les lignes
-    lignes.forEach((texte, index) => {  //parcours le tableau comme un "for" en java
-        const p = document.createElement("p"); //crée un nouveau <p> en mémoire
-        p.className = "ligne";     //Donne la ligne du CSS à appliquer
-        p.dataset.index = index;   //Ajoute un <P> au attribut (+ facile pour retrouver la ligne active)
-        p.textContent = texte;     //met le texte dans le paragraphe
-        conteneur.appendChild(p);  //accroche le <p> dans le <div>, affichage 
-    });
-}
- 
-afficherParoles(paroles); //Appel a la fonction
-// Étape A : parser UNE ligne LRC
+// ============================================================
+// Melumia V0 : affichage des paroles à partir d'un texte LRC
+// ============================================================
+
+// --- 1. Le faux fichier LRC (pour tester) -------------------
+// Les backticks ` ` permettent d'écrire un texte sur plusieurs lignes.
+const lrcDeTest = `[00:12.50]Première ligne
+[00:17.80]Deuxième ligne
+[00:23.00]Troisième ligne
+[00:29.40]Quatrième ligne`;
+
+// --- 2. Récupérer le <div id="paroles"> de la page ----------
+const conteneur = document.querySelector("#paroles");
+
+// --- 3. Parser UNE ligne LRC --------------------------------
+// "[00:12.50]Première ligne"  ->  { temps: 12.5, texte: "Première ligne" }
 function parserLigne(ligne) {
     const resultat = ligne.match(/^\[(\d+):(\d+\.\d+)\](.*)$/);
     if (resultat === null) {
@@ -34,4 +25,29 @@ function parserLigne(ligne) {
     return { temps: minutes * 60 + secondes, texte: texte };
 }
 
-console.log(parserLigne("[00:12.50]Première ligne"));
+// --- 4. Parser un texte LRC entier --------------------------
+// Texte complet -> tableau d'objets { temps, texte }
+function parserLRC(contenu) {
+    return contenu
+        .split(/\r?\n/)                      // coupe en lignes
+        .map(parserLigne)                    // transforme chaque ligne en objet
+        .filter(ligne => ligne !== null);    // retire les lignes invalides
+}
+
+// --- 5. Afficher les lignes dans la page --------------------
+// Crée un <p> par ligne et l'ajoute dans le <div id="paroles">
+function afficherParoles(lignes) {
+    conteneur.innerHTML = "";                // vide le div pour éviter d'empiler les lignes
+    lignes.forEach((ligne, index) => {       // parcourt le tableau, comme un "for" en Java
+        const p = document.createElement("p");   // crée un <p> en mémoire
+        p.className = "ligne";                   // lui donne la classe CSS "ligne"
+        p.dataset.index = index;                 // ajoute data-index="0", "1"...
+        p.dataset.temps = ligne.temps;           // ajoute data-temps="12.5"... (pour la synchro)
+        p.textContent = ligne.texte;             // met le texte dans le paragraphe
+        conteneur.appendChild(p);                // l'accroche dans le <div> : il s'affiche
+    });
+}
+
+// --- 6. Lancement -------------------------------------------
+// On parse le texte LRC, puis on affiche le résultat
+afficherParoles(parserLRC(lrcDeTest));

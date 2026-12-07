@@ -66,8 +66,9 @@ function mettreAJourLigneActive() {
     ligneActive = index;
 
     const toutesLesLignes = document.querySelectorAll(".ligne");
-    toutesLesLignes.forEach(p => {
-        p.classList.toggle("active", Number(p.dataset.index) === index);
+    toutesLesLignes.forEach((p, i) => {
+        p.classList.toggle("active", i === index);
+        p.style.setProperty("--distance", Math.abs(i - index));
     });
 
     if (index >= 0) {

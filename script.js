@@ -2,14 +2,6 @@
 // Melumia V0 : paroles synchronisées avec la musique
 // ============================================================
  
-// --- 1. Le faux fichier LRC (pour tester) -------------------
-// Temps rapprochés pour voir l'effet vite : on les adaptera à ta musique plus tard.
-const lrcDeTest = `[00:02.00]Première ligne
-[00:06.00]Deuxième ligne
-[00:10.00]Troisième ligne
-[00:14.00]Quatrième ligne
-[00:18.00]Cinquième ligne`;
- 
 // --- 2. Récupérer les éléments de la page -------------------
 const conteneur = document.querySelector("#paroles");   // le <div> des paroles
 const lecteur = document.querySelector("#lecteur");     // le lecteur <audio>
@@ -69,20 +61,30 @@ let ligneActive = -1;   // "let" car cette variable va changer au fil de la musi
 function mettreAJourLigneActive() {
     const index = trouverLigneActive(lecteur.currentTime);
     if (index === ligneActive) {
-        return;              // rien n'a changé, on ne touche pas à la page
+        return;
     }
     ligneActive = index;
-    document.querySelectorAll(".ligne").forEach(p => {
-        // ajoute la classe "active" si c'est la bonne ligne, la retire sinon
+
+    const toutesLesLignes = document.querySelectorAll(".ligne");
+    toutesLesLignes.forEach(p => {
         p.classList.toggle("active", Number(p.dataset.index) === index);
     });
+
+    if (index >= 0) {
+        toutesLesLignes[index].scrollIntoView({ behavior: "smooth", block: "center" });
+    }
 }
  
 // --- 8. Lancement -------------------------------------------
-const lignes = parserLRC(lrcDeTest);
-afficherParoles(lignes);
- 
-// "timeupdate" : le navigateur prévient plusieurs fois par seconde que la lecture avance
-// (ça marche aussi quand on clique ailleurs dans la barre de progression)
+let lignes = [];   // globale : trouverLigneActive() la lit
+
+async function chargerParoles() {
+    const reponse = await fetch("parole.lrc");
+    const texte = await reponse.text();
+    lignes = parserLRC(texte);   // pas de "const" : on remplit la globale
+    afficherParoles(lignes);
+}
+
 lecteur.addEventListener("timeupdate", mettreAJourLigneActive);
- 
+
+chargerParoles();
